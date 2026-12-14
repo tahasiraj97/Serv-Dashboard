@@ -1,140 +1,102 @@
-# Log Metric Dashboard
+# Serv Dashboard
 
-A lightweight system monitoring dashboard written in C using SDL3.
+Serv Dashboard is a lightweight, self-hosted infrastructure monitoring application written in C. It provides a centralized graphical interface for monitoring the health, resource utilization and availability of networked devices.
 
-The dashboard is designed for headless Linux systems such as a Raspberry Pi 5 or Debian and provides a simple visual interface for displaying system information, service status, and logs.
+Designed for servers, homelabs and dedicated monitoring displays, Serv Dashboard collects information through lightweight endpoint agents that operate in the background on monitored systems. The interface adapts to the resolution of the connected display.
 
-## Features
+### Features
 
-- Real-time system monitoring
-- CPU usage
-- Memory usage
-- Storage usage
-- Service monitoring
-- Live log display
-- SDL3-based graphical interface
-- Designed for headless Linux systems
-- ARM64 and x86_64 builds
-- Remote display support
+- Real-time CPU and memory utilization
+- Used and total storage capacity
+- Device identification and online/offline status
+- Centralized display of incoming log events
+- Automatic detection of devices reporting to the dashboard
+- Headless monitoring through lightweight endpoint agents
 
-## Dashboard Layout
+## USAGE
 
-The dashboard is divided into two main sections.
+Serv Dashboard is installed on a central monitoring system connected to a display. Each additional system that requires monitoring runs the supporting agent, which communicates with the dashboard over the network.
 
-### System and Service Information
+The agent collects system metrics once per second. Devices appear on the dashboard as they begin reporting, and their connection status is updated according to the availability of incoming data. This allows multiple servers and networked systems to be monitored from a single interface without requiring a graphical environment on each monitored device.
 
-The left side of the dashboard displays information about the host system and monitored services.
+### Managing the application
 
-This includes information such as:
+The dashboard runs on the monitoring host, while the agent runs in the background on each monitored device. Both components provide command-line controls for starting, stopping and removing the installed software, as well as retrieving its version.
 
-- CPU usage
-- Memory usage
-- Storage usage
-- Service availability
-- Device information
+Run the appropriate command on the system where the corresponding component is installed.
 
-### Logs
+| Operation | Serv Dashboard | Supporting agent |
+| --- | --- | --- |
+| Start | `serv-dashboard start` | `serv-agent start` |
+| Stop | `serv-dashboard stop` | `serv-agent stop` |
+| Display version | `serv-dashboard --version` | `serv-agent --version` |
+| Uninstall | `serv-dashboard uninstall` | `serv-agent uninstall` |
 
-The right side of the dashboard displays incoming log messages.
+Uninstallation requires confirmation and uses APT to remove the selected package. Installing a newer package replaces the existing executable and command script through Debian's package manager.
 
-Logs are displayed using a monospace font and can be updated dynamically while the dashboard is running.
+### Installation
 
-## Technologies
+Select the package corresponding to the architecture of the system. Install Serv Dashboard on the monitoring host and the agent on each device to be monitored. Both are distributed as Debian packages and can be installed through APT, which resolves the required package dependencies.
 
-The project uses:
+| Architecture | Serv Dashboard | Supporting agent |
+| --- | --- | --- |
+| AMD64 (x86_64) | [Download](build/dashboard/serv-dashboard_00.02_amd64.deb?raw=true) | [Download](build/agent/serv-agent_00.02_amd64.deb?raw=true) |
+| ARM64 (aarch64) | [Download](build/dashboard/serv-dashboard_00.02_arm64.deb?raw=true) | [Download](build/agent/serv-agent_00.02_arm64.deb?raw=true) |
 
-- C
-- SDL3
-- SDL3_ttf
-- Fontconfig
-- Linux
-- Docker for development and builds
+After downloading the appropriate package, install it from the directory containing the downloaded file. APT installs the application and resolves its declared dependencies.
 
-## Project Structure
-
-```text
-log-metric-dashboard/
-├── src/
-│   └── dashboard/
-├── build/
-│   └── dashboard/
-├── docker-compose.yml
-├── build-dashboard.sh
-└── README.md
-```
-
-## Building
-
-The dashboard can be built using the provided build script.
+On the monitoring host:
 
 ```bash
-./build-dashboard.sh
+sudo apt install ./serv-dashboard_00.02_$(dpkg --print-architecture).deb
 ```
 
-Build output is placed in:
-
-```text
-build/dashboard/
-```
-
-The build system can generate binaries for supported architectures including:
-
-```text
-ARM64
-x86_64
-```
-
-## Development
-
-The development environment can be run using Docker Compose.
+On each device to be monitored:
 
 ```bash
-docker compose up
+sudo apt install ./serv-agent_00.02_$(dpkg --print-architecture).deb
 ```
 
-To view live container logs:
+### Installed files
 
-```bash
-docker compose logs -f
-```
+Both components use dedicated application directories under `/usr/lib/`, with their command scripts installed under `/usr/bin/` so they can be called directly from the terminal.
 
-To rebuild the environment:
+| Component | Installation path | Purpose |
+| --- | --- | --- |
+| Dashboard | `/usr/bin/serv-dashboard` | Command-line interface |
+| Dashboard | `/usr/lib/serv-dashboard/bin/core` | Compiled application executable |
+| Dashboard | `/usr/lib/serv-dashboard/data/` | Persistent application information |
+| Dashboard | `/usr/lib/serv-dashboard/data/version` | Installed application version |
+| Dashboard | `/usr/lib/serv-dashboard/logs/` | Application log storage |
+| Agent | `/usr/bin/serv-agent` | Command-line interface |
+| Agent | `/usr/lib/serv-agent/bin/core` | Compiled agent executable |
 
-```bash
-docker compose up --build
-```
+## Requirements
 
-## Running the Dashboard
+| Requirement | Specification |
+| --- | --- |
+| Operating system | Debian 13 |
+| Processor architecture | AMD64 or ARM64 |
+| Graphics | SDL3 and SDL3_ttf |
+| Font rendering | Fontconfig and DejaVu Sans |
+| Network | UDP port 5500 |
 
-Run the appropriate binary for the target architecture.
+The graphical and font dependencies apply only to the system hosting the dashboard. The supporting agent does not require a graphical environment or SDL libraries.
 
-Example:
+Monitored systems must be able to resolve the hostname `dashboard` to the monitoring host and communicate with it over UDP port 5500.
 
-```bash
-./dashboard
-```
+## Development notes
 
-The application requires a working display environment.
+Serv Dashboard is under active development, with the current focus on expanding monitoring capabilities, improving device management, and simplifying agent deployment.
 
-For headless systems, the dashboard can be used with a virtual X server and remote display solution such as:
+Planned features include:
 
-- Xvfb
-- x11vnc
-- noVNC
-
-## Target Platform
-
-The primary target is a Raspberry Pi 5 running Debian Linux.
-
-The project can also be built for x86_64 Linux systems for development and testing.
-
-## Purpose
-
-The goal of the project is to provide a lightweight dashboard that can run continuously on a dedicated device and display useful server information without requiring a full monitoring platform or desktop environment.
-
-The dashboard is intended to provide a quick visual overview of:
-
-- System health
-- Resource utilization
-- Service availability
-- Recent logs
+- Integrated HTTP server for centralized agent distribution.
+- Automated agent installation, registration and configuration.
+- Centralized agent updates and lifecycle management.
+- Persistent device information across application restarts.
+- Expanded event logging, filtering and historical analysis.
+- Wazuh integration for endpoint security monitoring.
+- Support for additional Linux distributions and native package formats.
+- Windows compatibility for both the dashboard and its supporting agent.
+>>>>>>> 3bcdfab (v0.01 - Debian Packaging and Installation Overhaul)

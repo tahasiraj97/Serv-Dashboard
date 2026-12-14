@@ -21,13 +21,14 @@ int analyzer(void *data){
       int space;
       int storage;
       int time;
-      if(sscanf(current->message, "DeviceInfo|%255[^|]|%d|%d|%d|%d|%d", name, &cpu, &ram, &space, &storage) == 5){
+      int agent;
+      if(sscanf(current->message, "DeviceInfo|%255[^|]|%d|%d|%d|%d|%d|%d", name, &cpu, &ram, &space, &storage, &agent) == 6){
         SDL_LockMutex(screenMutex);
         if(getDevice(name)){
-            editDevice(name, cpu, ram, space, storage);
+            editDevice(name, cpu, ram, space, storage, agent);
         }
         else{
-            addDevice(name, cpu, ram, space, storage);
+            addDevice(name, cpu, ram, space, storage, agent);
         }
         SDL_UnlockMutex(screenMutex);
       }

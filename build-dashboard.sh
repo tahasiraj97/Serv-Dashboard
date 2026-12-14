@@ -1,15 +1,49 @@
 #!/bin/bash
+set -e
 
-docker compose exec -T dashboard sh -c "gcc /src/*.c -o /tmp/$1-amd64 \$(pkg-config --cflags --libs sdl3 sdl3-ttf fontconfig)"
-docker compose cp "dashboard:/tmp/$1-amd64" "build/dashboard/$1-amd64"
-chmod +x "build/dashboard/$1-amd64"
+VERSION="$1"
+MAJOR="${VERSION:0:2}"
+MINOR="${VERSION:2:2}"
+PACKAGE_VERSION="${MAJOR}.${MINOR}"
 
-docker compose exec -T -e PKG_CONFIG_LIBDIR=/usr/lib/aarch64-linux-gnu/pkgconfig:/usr/share/pkgconfig dashboard sh -c "aarch64-linux-gnu-gcc /src/*.c -o /tmp/$1-arm64 \$(pkg-config --cflags --libs sdl3 sdl3-ttf fontconfig)"
-docker compose cp "dashboard:/tmp/$1-arm64" "build/dashboard/$1-arm64"
-chmod +x "build/dashboard/$1-arm64"
+TEMP=$(mktemp -d)
 
-gcc -DDASHBOARD_VERSION="\"$1\"" src/install/main.c -o build/dashboard/installer-amd64
-aarch64-linux-gnu-gcc -DDASHBOARD_VERSION="\"$1\"" src/install/main.c -o build/dashboard/installer-arm64
+# Compile AMD64
+gcc src/serv-dash/*.c -o "$TEMP/core-amd64" \
+    $(pkg-config --cflags --libs sdl3 sdl3-ttf fontconfig)
 
-chmod +x build/dashboard/installer-amd64
-chmod +x build/dashboard/installer-arm64
+# Compile ARM64
+aarch64-linux-gnu-gcc src/serv-dash/*.c -o "$TEMP/core-arm64" \
+    $(PKG_CONFIG_LIBDIR=/usr/lib/aarch64-linux-gnu/pkgconfig:/usr/share/pkgconfig \
+    pkg-config --cflags --libs sdl3 sdl3-ttf fontconfig)
+
+for ARCH in amd64 arm64; do
+    PACKAGE="$TEMP/$ARCH"
+
+    mkdir -p "$PACKAGE/DEBIAN"
+    mkdir -p "$PACKAGE/usr/bin"
+    mkdir -p "$PACKAGE/usr/lib/serv-dashboard/bin"
+    mkdir -p "$PACKAGE/usr/lib/serv-dashboard/data"
+    mkdir -p "$PACKAGE/usr/lib/serv-dashboard/logs"
+
+    sed -e "s/@VERSION@/$PACKAGE_VERSION/g" \
+        -e "s/@ARCH@/$ARCH/g" \
+        package/DEBIAN-Dashboard/control > "$PACKAGE/DEBIAN/control"
+
+    sed "s/@VERSION@/$VERSION/g" \
+        package/DEBIAN-Dashboard/postinst.sh > "$PACKAGE/DEBIAN/postinst"
+
+    cp package/DEBIAN-Dashboard/prerm.sh "$PACKAGE/DEBIAN/prerm"
+    cp package/bin/serv-dashboard.sh "$PACKAGE/usr/bin/serv-dashboard"
+    cp "$TEMP/core-$ARCH" "$PACKAGE/usr/lib/serv-dashboard/bin/core"
+
+    chmod 755 "$PACKAGE/DEBIAN/postinst"
+    chmod 755 "$PACKAGE/DEBIAN/prerm"
+    chmod 755 "$PACKAGE/usr/bin/serv-dashboard"
+    chmod 755 "$PACKAGE/usr/lib/serv-dashboard/bin/core"
+
+    dpkg-deb --build --root-owner-group "$PACKAGE" \
+        "build/test/serv-dashboard_${PACKAGE_VERSION}_${ARCH}.deb"
+done
+
+rm -rf "$TEMP"

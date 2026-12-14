@@ -23,6 +23,7 @@ typedef struct {
     int time;
     bool status;
     int ttl;
+    int agent;
 } Devices;
 
 typedef struct {
@@ -80,8 +81,8 @@ int analyzer(void *data);
 void init();
 
 void updateTTL();
-void addDevice(char *message, int cpu, int ram, int space, int storage);
-void editDevice(char *message, int cpu, int ram, int space, int storage);
+void addDevice(char *message, int cpu, int ram, int space, int storage, int agentStatus);
+void editDevice(char *message, int cpu, int ram, int space, int storage, int agentStatus);
 bool getDevice(char *name);
 void addLog(char *message, const char *time, int severity);
 void addCount();

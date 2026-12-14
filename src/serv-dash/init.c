@@ -90,7 +90,7 @@ void init(){
         devices[i].storage = 0;
         devices[i].time = 0;
         devices[i].status = false;
-        
+        devices[i].agent = 0;
     }
 
     float counterHeight = 35;

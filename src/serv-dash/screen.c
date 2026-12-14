@@ -3,6 +3,50 @@
 #include <string.h>
 #include <stdio.h>
 
+void createCircle(float dotX, float dotY, SDL_FColor dotColor){
+    float radius = 5;
+    int segments = 32;
+    SDL_Vertex vertices[65];
+    int indices[288];
+    SDL_FColor edgeColor = dotColor;
+    edgeColor.a = 0.0f;
+    vertices[0] = (SDL_Vertex){{dotX, dotY}, dotColor, {0, 0}};
+    for(int j = 0; j < segments; j++){
+        float angle = 2.0f * SDL_PI_F * j / segments;
+        float x = SDL_cosf(angle);
+        float y = SDL_sinf(angle);
+        int inner = j + 1;
+        int outer = j + 1 + segments;
+        int next = (j + 1) % segments + 1;
+
+        vertices[inner] = (SDL_Vertex){
+            {dotX + x * (radius - 0.5f), dotY + y * (radius - 0.5f)},
+            dotColor, {0, 0}
+        };
+
+        vertices[outer] = (SDL_Vertex){
+            {dotX + x * (radius + 0.5f), dotY + y * (radius + 0.5f)},
+            edgeColor, {0, 0}
+        };
+
+        indices[j * 9] = 0;
+        indices[j * 9 + 1] = inner;
+        indices[j * 9 + 2] = next;
+
+        indices[j * 9 + 3] = inner;
+        indices[j * 9 + 4] = outer;
+        indices[j * 9 + 5] = next;
+
+        indices[j * 9 + 6] = outer;
+        indices[j * 9 + 7] = next + segments;
+        indices[j * 9 + 8] = next;
+    }
+    SDL_BlendMode previousBlend;
+    SDL_GetRenderDrawBlendMode(renderer, &previousBlend);
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+    SDL_RenderGeometry(renderer, NULL, vertices, 65, indices, 288);
+    SDL_SetRenderDrawBlendMode(renderer, previousBlend);
+}
 void drawLogs(Logs *logs){
     int width, height;
     SDL_GetRenderOutputSize(renderer, &width, &height);
@@ -45,10 +89,20 @@ void drawLogs(Logs *logs){
 }
 
 void drawDevices(Devices *devices){
+    float phase = (SDL_GetTicks() % 1500) / 1000.0f;
+    float alpha = 1.0f;
     SDL_FRect deviceArea = {  devices[0].top.x, devices[0].top.y, devices[0].top.w, devices[deviceCount - 1].bottom.y + devices[deviceCount - 1].bottom.h };
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
     SDL_RenderFillRect(renderer, &deviceArea);
-
+    if(phase < 0.25f){
+        alpha = 0.8f + 0.2f * SDL_cosf(phase * 4.0f * SDL_PI_F);
+    }
+    else if(phase < 0.75f){
+        alpha = 0.6f;
+    }
+    else if(phase < 1.0f){
+        alpha = 0.8f - 0.2f * SDL_cosf((phase - 0.75f) * 4.0f * SDL_PI_F);
+    }
     for(int i = 0; i < deviceCount; i++){
         if(devices[i].message == NULL){
             continue;
@@ -117,10 +171,10 @@ void drawDevices(Devices *devices){
         TTF_DestroyText(cpuValue);
 
         TTF_Text *ramValue = TTF_CreateText(textEngine, font2, ramText, 0);
-        if(!devices[i].status || devices[i].ram < 50){
+        if(!devices[i].status || devices[i].ram < 60){
             TTF_SetTextColor(ramValue, 0, 0, 0, 255);
         }
-        else if(devices[i].ram < 75){
+        else if(devices[i].ram < 80){
             TTF_SetTextColor(ramValue, 255, 200, 0, 255);
         }
         else{
@@ -142,16 +196,34 @@ void drawDevices(Devices *devices){
         TTF_DrawRendererText(spaceValue, devices[i].top.x + (devices[i].top.w * 0.24f) + cpuWidth + 55 + ramWidth + 55, devices[i].bottom.y - 5);
         TTF_DestroyText(spaceValue);
 
-        TTF_Text *statusValue = TTF_CreateText(textEngine, font2, devices[i].status ? timeText : "OFFLINE", 0);
-        TTF_GetTextSize(statusValue, &textWidth, NULL);
+        TTF_Text *statusValue = TTF_CreateText(textEngine, font2, devices[i].status ? "ONLINE" : "OFFLINE", 0);
+        int textHeight;
+        TTF_GetTextSize(statusValue, &textWidth, &textHeight);
+        float dotX = devices[i].bottom.x + devices[i].bottom.w - textWidth - 22;
+        float dotY = devices[i].bottom.y - 5 + textHeight / 2.0f;
         if(devices[i].status){
-            TTF_SetTextColor(statusValue, 0, 0, 0, 255);
+            TTF_SetTextColor(statusValue, 0, 128, 0, 255);
+            createCircle(dotX, dotY, (SDL_FColor){0.0f, 0.7f, 0.0f, alpha});
         }
         else{
             TTF_SetTextColor(statusValue, 255, 0, 0, 255);
+            createCircle(dotX, dotY, (SDL_FColor){1.0f, 0.0f, 0.0f, 1.0f});
         }
-        TTF_DrawRendererText(statusValue, devices[i].bottom.x + devices[i].bottom.w - textWidth - 10, devices[i].bottom.y - 5);
+        TTF_DrawRendererText(statusValue, dotX + 12, devices[i].bottom.y - 5);
         TTF_DestroyText(statusValue);
+
+        if(devices[i].agent== 2){
+            SDL_SetRenderDrawColor(renderer, 0, 128, 0, 255);
+            SDL_RenderDebugText(renderer, devices[i].bottom.x + 10, devices[i].bottom.y, "WAZUH ACTIVE");
+        }
+        else if(devices[i].agent == 1){
+            SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+            SDL_RenderDebugText(renderer, devices[i].bottom.x + 10, devices[i].bottom.y, "WAZUH INACTIVE");
+        }
+        else if(devices[i].agent == 0){
+            SDL_SetRenderDrawColor(renderer, 128, 128, 128, 255);
+            SDL_RenderDebugText(renderer, devices[i].bottom.x + 10, devices[i].bottom.y, "NO AGENT DETECTED");
+        }
     }
 }
 
@@ -179,7 +251,7 @@ void drawCount(Counter counter){
     snprintf(dailyText, sizeof(dailyText), "%d", daily);
     snprintf(weeklyText, sizeof(weeklyText), "%d", weekly);
 
-    TTF_Text *hourlyTitle = TTF_CreateText(textEngine, font4, "HOURLY LOGS:", 0);
+    TTF_Text *hourlyTitle = TTF_CreateText(textEngine, font4, "Hourly Alerts:", 0);
     TTF_GetTextSize(hourlyTitle, &textWidth, NULL);
     TTF_SetTextColor(hourlyTitle, 65, 65, 65, 255);
     TTF_DrawRendererText(hourlyTitle, counter.rect.x + 20, counter.rect.y + 8);
@@ -191,7 +263,7 @@ void drawCount(Counter counter){
     TTF_DestroyText(hourlyTitle);
     TTF_DestroyText(hourlyCount);
 
-    TTF_Text *dailyTitle = TTF_CreateText(textEngine, font4, "DAILY LOGS:", 0);
+    TTF_Text *dailyTitle = TTF_CreateText(textEngine, font4, "Daily Alerts:", 0);
     TTF_GetTextSize(dailyTitle, &textWidth, NULL);
     TTF_SetTextColor(dailyTitle, 65, 65, 65, 255);
     TTF_DrawRendererText(dailyTitle, counter.rect.x + (counter.rect.w * 0.36f), counter.rect.y + 8);
@@ -203,7 +275,7 @@ void drawCount(Counter counter){
     TTF_DestroyText(dailyTitle);
     TTF_DestroyText(dailyCount);
 
-    TTF_Text *weeklyTitle = TTF_CreateText(textEngine, font4, "WEEKLY LOGS:", 0);
+    TTF_Text *weeklyTitle = TTF_CreateText(textEngine, font4, "Weekly Alerts:", 0);
     TTF_GetTextSize(weeklyTitle, &textWidth, NULL);
     TTF_SetTextColor(weeklyTitle, 65, 65, 65, 255);
     TTF_DrawRendererText(weeklyTitle, counter.rect.x + (counter.rect.w * 0.70f), counter.rect.y + 8);

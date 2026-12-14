@@ -1,0 +1,8 @@
+Package: serv-agent
+Version: @VERSION@
+Architecture: @ARCH@
+Maintainer: Taha Siraj <tahasiraj97@gmail.com>
+Section: utils
+Priority: optional
+Depends: libc6
+Description: System Monitoring Agent

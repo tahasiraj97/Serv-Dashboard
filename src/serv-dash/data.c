@@ -52,6 +52,7 @@ void updateTTL(){
             devices[i].status = false;
             devices[i].time = 0;
             devices[i].ttl = 0;
+            devices[i].agent = 0;
         }
         else if(devices[i].status == false && devices[i].ttl >= 604800){
             free(devices[i].message);
@@ -62,10 +63,11 @@ void updateTTL(){
             devices[i].storage = 0;
             devices[i].time = 0;
             devices[i].ttl = 0;
+            devices[i].agent = 0;
         }
     }
 }
-void addDevice(char *message, int cpu, int ram, int space, int storage){
+void addDevice(char *message, int cpu, int ram, int space, int storage, int agentStatus){
     for(int i = 0; i < deviceCount; i++){
         if(devices[i].message == NULL){
             devices[i].message = strdup(message);
@@ -76,11 +78,12 @@ void addDevice(char *message, int cpu, int ram, int space, int storage){
             devices[i].time = 0;
             devices[i].status = true;
             devices[i].ttl = 0;
+            devices[i].agent = 0;
             break;
         }
     }
 }
-void editDevice(char *message, int cpu, int ram, int space, int storage){
+void editDevice(char *message, int cpu, int ram, int space, int storage, int agentStatus){
     for(int i = 0; i < deviceCount; i++){
         if(devices[i].message != NULL && strcmp(devices[i].message, message) == 0){
             devices[i].cpu = cpu;
@@ -91,6 +94,12 @@ void editDevice(char *message, int cpu, int ram, int space, int storage){
             if(devices[i].status == false){
                 devices[i].status = true;
                 devices[i].time = 0;
+            }
+            if(devices[i].agent == 2 && agentStatus == 0){
+                devices[i].agent = 1;
+            }
+            else if(agentStatus == 1){
+                devices[i].agent = 2;
             }
             break;
         }

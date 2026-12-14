@@ -1,0 +1,8 @@
+Package: serv-dashboard
+Version: @VERSION@
+Architecture: @ARCH@
+Maintainer: Taha Siraj <tahasiraj97@gmail.com>
+Section: utils
+Priority: optional
+Depends: libc6, libsdl3-0, libsdl3-ttf0, fontconfig, fonts-dejavu-core
+Description: Log & Metric Dashboard
