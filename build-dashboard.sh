@@ -1,6 +1,7 @@
 #!/bin/bash
 set -e
 
+NAME="Serv Dash"
 VERSION="$1"
 MAJOR="${VERSION:0:2}"
 MINOR="${VERSION:2:2}"
@@ -21,26 +22,31 @@ for ARCH in amd64 arm64; do
     PACKAGE="$TEMP/$ARCH"
 
     mkdir -p "$PACKAGE/DEBIAN"
-    mkdir -p "$PACKAGE/usr/bin"
-    mkdir -p "$PACKAGE/usr/lib/serv-dashboard/bin"
-    mkdir -p "$PACKAGE/usr/lib/serv-dashboard/data"
-    mkdir -p "$PACKAGE/usr/lib/serv-dashboard/logs"
 
     sed -e "s/@VERSION@/$PACKAGE_VERSION/g" \
         -e "s/@ARCH@/$ARCH/g" \
         package/DEBIAN-Dashboard/control > "$PACKAGE/DEBIAN/control"
 
-    sed "s/@VERSION@/$VERSION/g" \
-        package/DEBIAN-Dashboard/postinst.sh > "$PACKAGE/DEBIAN/postinst"
+    install -Dm755 package/DEBIAN-Dashboard/postinst.sh \
+        "$PACKAGE/DEBIAN/postinst"
 
-    cp package/DEBIAN-Dashboard/prerm.sh "$PACKAGE/DEBIAN/prerm"
-    cp package/bin/serv-dashboard.sh "$PACKAGE/usr/bin/serv-dashboard"
-    cp "$TEMP/core-$ARCH" "$PACKAGE/usr/lib/serv-dashboard/bin/core"
+    install -Dm755 package/DEBIAN-Dashboard/prerm.sh \
+        "$PACKAGE/DEBIAN/prerm"
 
-    chmod 755 "$PACKAGE/DEBIAN/postinst"
-    chmod 755 "$PACKAGE/DEBIAN/prerm"
-    chmod 755 "$PACKAGE/usr/bin/serv-dashboard"
-    chmod 755 "$PACKAGE/usr/lib/serv-dashboard/bin/core"
+    install -Dm755 package/bin/serv-dashboard.sh \
+        "$PACKAGE/usr/bin/serv-dashboard"
+
+    install -Dm644 package/bin/metadata.conf \
+        "$PACKAGE/usr/lib/serv-dashboard/data/metadata.conf"
+
+    sed -i \
+        -e "s/@Name@/$NAME/g" \
+        -e "s/@VERSION@/$PACKAGE_VERSION/g" \
+        -e "s/@ARCH@/$ARCH/g" \
+        "$PACKAGE/usr/lib/serv-dashboard/data/metadata.conf"
+
+    install -Dm755 "$TEMP/core-$ARCH" \
+        "$PACKAGE/usr/lib/serv-dashboard/bin/core"
 
     dpkg-deb --build --root-owner-group "$PACKAGE" \
         "build/test/serv-dashboard_${PACKAGE_VERSION}_${ARCH}.deb"

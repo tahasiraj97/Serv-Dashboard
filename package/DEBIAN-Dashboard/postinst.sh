@@ -1,10 +1,15 @@
 #!/bin/bash
 set -e
 
-VERSION="@VERSION@"
+mkdir -p /usr/lib/serv-dashboard/data
+mkdir -p /usr/lib/serv-dashboard/logs
 
-echo "$VERSION" > /usr/lib/serv-dashboard/data/version
+if [ ! -e /usr/lib/serv-dashboard/data/devices ]; then
+    touch /usr/lib/serv-dashboard/data/devices
+fi
 
-/usr/bin/serv-dashboard start
+if [ ! -e /usr/lib/serv-dashboard/logs/logs ]; then
+    touch /usr/lib/serv-dashboard/logs/logs
+fi
 
 exit 0
