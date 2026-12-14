@@ -99,4 +99,3 @@ Planned features include:
 - Wazuh integration for endpoint security monitoring.
 - Support for additional Linux distributions and native package formats.
 - Windows compatibility for both the dashboard and its supporting agent.
->>>>>>> 3bcdfab (v0.01 - Debian Packaging and Installation Overhaul)
