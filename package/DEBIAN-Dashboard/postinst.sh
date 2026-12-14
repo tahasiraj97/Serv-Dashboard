@@ -3,9 +3,8 @@ set -e
 
 VERSION="@VERSION@"
 
-if [ "$1" = "configure" ]; then
-    echo "$VERSION" > /usr/lib/serv-dashboard/data/version
-    runuser -u DASHBOARD_USER -- /usr/bin/serv-dashboard start
-fi
+echo "$VERSION" > /usr/lib/serv-dashboard/data/version
+
+/usr/bin/serv-dashboard start
 
 exit 0
