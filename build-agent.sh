@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-VERSION="$1"
+VERSION="0002"
 MAJOR="${VERSION:0:2}"
 MINOR="${VERSION:2:2}"
 PACKAGE_VERSION="${MAJOR}.${MINOR}"
@@ -18,20 +18,25 @@ for ARCH in amd64 arm64; do
     PACKAGE="$TEMP/$ARCH"
 
     mkdir -p "$PACKAGE/DEBIAN"
-    mkdir -p "$PACKAGE/usr/bin"
-    mkdir -p "$PACKAGE/usr/lib/serv-agent/bin"
 
     sed -e "s/@VERSION@/$PACKAGE_VERSION/g" \
         -e "s/@ARCH@/$ARCH/g" \
         package/DEBIAN-Agent/control > "$PACKAGE/DEBIAN/control"
 
-    cp package/DEBIAN-Agent/prerm.sh "$PACKAGE/DEBIAN/prerm"
-    cp package/bin/serv-agent.sh "$PACKAGE/usr/bin/serv-agent"
-    cp "$TEMP/core-$ARCH" "$PACKAGE/usr/lib/serv-agent/bin/core"
+    install -Dm755 package/DEBIAN-Agent/postinst.sh \
+        "$PACKAGE/DEBIAN/postinst"
 
-    chmod 755 "$PACKAGE/DEBIAN/prerm"
-    chmod 755 "$PACKAGE/usr/bin/serv-agent"
-    chmod 755 "$PACKAGE/usr/lib/serv-agent/bin/core"
+    install -Dm755 package/DEBIAN-Agent/prerm.sh \
+        "$PACKAGE/DEBIAN/prerm"
+
+    install -Dm644 package/DEBIAN-Agent/serv-agent.service \
+        "$PACKAGE/usr/lib/systemd/system/serv-agent.service"
+
+    install -Dm755 package/bin/serv-agent.sh \
+        "$PACKAGE/usr/bin/serv-agent"
+
+    install -Dm755 "$TEMP/core-$ARCH" \
+        "$PACKAGE/usr/lib/serv-agent/core"
 
     dpkg-deb --build --root-owner-group "$PACKAGE" \
         "build/test/serv-agent_${PACKAGE_VERSION}_${ARCH}.deb"

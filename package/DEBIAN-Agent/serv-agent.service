@@ -1,0 +1,11 @@
+[Unit]
+Description=Serv Agent
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/lib/serv-agent/core
+
+[Install]
+WantedBy=multi-user.target
