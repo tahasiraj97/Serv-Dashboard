@@ -104,7 +104,7 @@ void drawDevices(Devices *devices){
         alpha = 0.8f - 0.2f * SDL_cosf((phase - 0.75f) * 4.0f * SDL_PI_F);
     }
     for(int i = 0; i < deviceCount; i++){
-        if(devices[i].message == NULL){
+        if(devices[i].name== NULL){
             continue;
         }
         int textWidth;
@@ -112,7 +112,7 @@ void drawDevices(Devices *devices){
         int ramWidth;
         int statusWidth;
 
-        TTF_Text *deviceName = TTF_CreateText(textEngine, font1, devices[i].message, 0);
+        TTF_Text *deviceName = TTF_CreateText(textEngine, font1, devices[i].name, 0);
         TTF_SetTextColor(deviceName, 0, 0, 0, 255);
         TTF_DrawRendererText( deviceName,devices[i].top.x + 10, devices[i].top.y + 10 );
         TTF_DestroyText(deviceName);

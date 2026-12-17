@@ -4,10 +4,10 @@ BINARY="/usr/lib/serv-agent/core"
 METADATA="/usr/lib/serv-agent/metadata.conf"
 
 if [ "$1" = "start" ]; then
-    nohup "$BINARY" >/dev/null 2>&1 &
+    sudo systemctl start serv-agent.service
 
 elif [ "$1" = "stop" ]; then
-    pkill -TERM -f "^${BINARY}( |$)"
+    sudo systemctl stop serv-agent.service
 
 elif [ "$1" = "configure" ]; then
     OCTET='(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])'

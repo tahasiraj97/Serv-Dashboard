@@ -39,9 +39,10 @@ void tickCount(){
         }
     }
 }
+
 void updateTTL(){
     for(int i = 0; i < deviceCount; i++){
-        if(devices[i].message == NULL){
+        if(devices[i].id == NULL){
             continue;
         }
         devices[i].ttl++;
@@ -55,8 +56,12 @@ void updateTTL(){
             devices[i].agent = 0;
         }
         else if(devices[i].status == false && devices[i].ttl >= 604800){
-            free(devices[i].message);
-            devices[i].message = NULL;
+            removeDeviceFile(devices[i].id);
+            free(devices[i].name);
+            free(devices[i].id);
+            devices[i].name = NULL;
+            devices[i].id = NULL;
+            devices[i].ip = 0;
             devices[i].cpu = 0;
             devices[i].ram = 0;
             devices[i].space = 0;
@@ -67,10 +72,23 @@ void updateTTL(){
         }
     }
 }
-void addDevice(char *message, int cpu, int ram, int space, int storage, int agentStatus){
+
+void enrollDevice(char *name, in_addr_t ip, char *id){
     for(int i = 0; i < deviceCount; i++){
-        if(devices[i].message == NULL){
-            devices[i].message = strdup(message);
+        if(devices[i].id == NULL){
+            devices[i].name = strdup(name);
+            devices[i].ip = ip;
+            devices[i].id = strdup(id);
+            break;
+        }
+    }
+}
+
+void addDevice(char *name, int cpu, int ram, int space, int storage, int agentStatus, char *id){
+    for(int i = 0; i < deviceCount; i++){
+        if(devices[i].id == NULL){
+            devices[i].name = strdup(name);
+            devices[i].id = strdup(id);
             devices[i].cpu = cpu;
             devices[i].ram = ram;
             devices[i].space = space;
@@ -83,9 +101,10 @@ void addDevice(char *message, int cpu, int ram, int space, int storage, int agen
         }
     }
 }
-void editDevice(char *message, int cpu, int ram, int space, int storage, int agentStatus){
+
+void editDevice(char *name, int cpu, int ram, int space, int storage, int agentStatus, char *id){
     for(int i = 0; i < deviceCount; i++){
-        if(devices[i].message != NULL && strcmp(devices[i].message, message) == 0){
+        if(devices[i].id != NULL && strcmp(devices[i].id, id) == 0){
             devices[i].cpu = cpu;
             devices[i].ram = ram;
             devices[i].space = space;
@@ -105,14 +124,16 @@ void editDevice(char *message, int cpu, int ram, int space, int storage, int age
         }
     }
 }
-bool getDevice(char *name){
+
+bool getDevice(char *id){
     for(int i = 0; i < deviceCount; i++){
-        if(devices[i].message != NULL && strcmp(devices[i].message, name) == 0){
+        if(devices[i].id != NULL && strcmp(devices[i].id, id) == 0){
             return true;
         }
     }
     return false;
 }
+
 void addLog(char *message, const char *time, int severity){
     int emptylog;
     for(int i = 0; i < logCount; i++){

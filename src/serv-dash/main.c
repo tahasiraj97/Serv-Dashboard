@@ -1,6 +1,9 @@
 #include "00_dashboard.h"
 #include <SDL3/SDL.h>
 #include <stdlib.h>
+#include <string.h>
+
+in_addr_t dashboardIP = 0;
 
 int timeTick(void *data){
     while(true){
@@ -25,7 +28,7 @@ int main(void){
         Counter counterCopy;
         for(int i = 0; i < deviceCount; i++){
             deviceCopy[i] = devices[i];
-            deviceCopy[i].message = devices[i].message != NULL ? strdup(devices[i].message) : NULL;
+            deviceCopy[i].name = devices[i].name != NULL ? strdup(devices[i].name) : NULL;
         }
 
         for(int i = 0; i < logCount; i++){
@@ -36,7 +39,7 @@ int main(void){
         SDL_UnlockMutex(screenMutex);
         tick(deviceCopy, logCopy, counterCopy);
         for(int i = 0; i < deviceCount; i++){
-            free(deviceCopy[i].message);
+             free(deviceCopy[i].name);
         }
 
         for(int i = 0; i < logCount; i++){

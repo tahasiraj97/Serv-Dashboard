@@ -74,6 +74,9 @@ void init(){
     deviceSize = (middle - 20) / 8;
     devices = malloc(deviceCount * sizeof(*devices));
     for(int i = 0; i < deviceCount; i++){
+        devices[i].name = NULL;
+        devices[i].id = NULL;
+        devices[i].ip = 0;
         devices[i].top.x = 0;
         devices[i].top.y = (i * 2) * deviceCellHeight;
         devices[i].top.w = middle;
@@ -83,7 +86,6 @@ void init(){
         devices[i].bottom.w = middle;
         devices[i].bottom.h = deviceCellHeight;
         devices[i].ttl = 0;
-        devices[i].message = NULL;
         devices[i].cpu = 0;
         devices[i].ram = 0;
         devices[i].space = 0;
@@ -134,4 +136,11 @@ void init(){
     SDL_RenderFillRect(renderer, &counterBottomLine);
     SDL_RenderLine(renderer, middle, 0, middle, height);
     SDL_RenderPresent(renderer);
+
+    getLocalIP();
+    if(dashboardIP != 0 && dashboardIP != getIP()){
+        setIP(dashboardIP);
+    }
+    
+    loadDevices();
 }

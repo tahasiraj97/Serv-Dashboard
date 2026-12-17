@@ -38,7 +38,8 @@ int generateID(char id[9]){
 
 in_addr_t discover(char *id){
     in_addr_t ip = 0;
-    char message[64];
+    char message[512];
+    char hostname[256];
     char response[256];
     bool init = false;
     int i = 0;
@@ -48,7 +49,8 @@ in_addr_t discover(char *id){
             connect(udp.fd, (struct sockaddr *)&udp.address, sizeof(udp.address));
             getsockname(udp.fd, (struct sockaddr *)&udp.local, &(socklen_t){sizeof(udp.local)});
             connect(udp.fd, (struct sockaddr *)&(struct sockaddr){.sa_family = AF_UNSPEC}, sizeof(struct sockaddr));
-            snprintf(message, sizeof(message), "Discover|%s|%s", id, inet_ntoa(udp.local.sin_addr));
+            gethostname(hostname, sizeof(hostname));
+            snprintf(message, sizeof(message), "Discover|%s|%s|%s", id, inet_ntoa(udp.local.sin_addr), hostname);
             setsockopt(udp.fd, SOL_SOCKET, SO_RCVTIMEO, &(struct timeval){.tv_sec = 10}, sizeof(struct timeval));
             init = true;
         }

@@ -4,6 +4,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
 #include <stdbool.h>
+#include <arpa/inet.h>
 
 typedef struct {
     SDL_FRect rect;
@@ -15,7 +16,9 @@ typedef struct {
 typedef struct {
     SDL_FRect top;
     SDL_FRect bottom;
-    char *message;
+    in_addr_t ip;
+    char *name;
+    char *id;
     int cpu;
     int ram;
     int space;
@@ -74,20 +77,39 @@ extern int logCount;
 extern int deviceSize;
 extern int countSize;
 extern int logSize;
+extern in_addr_t dashboardIP;
+
+void init(void);
 
 int collector(void *data);
+void getLocalIP(void);
+void sendDashboardIP(in_addr_t ip);
+
 int analyzer(void *data);
 
-void init();
-
-void updateTTL();
-void addDevice(char *message, int cpu, int ram, int space, int storage, int agentStatus);
-void editDevice(char *message, int cpu, int ram, int space, int storage, int agentStatus);
-bool getDevice(char *name);
+void addCount(void);
+void tickCount(void);
+void updateTTL(void);
+void enrollDevice(char *name, in_addr_t ip, char *id);
+void addDevice(char *name, int cpu, int ram, int space, int storage, int agentStatus, char *id);
+void editDevice(char *name, int cpu, int ram, int space, int storage, int agentStatus, char *id);
+bool getDevice(char *id);
 void addLog(char *message, const char *time, int severity);
-void addCount();
-void tickCount();
 
+in_addr_t getIP(void);
+void setIP(in_addr_t ip);
+void addDeviceFile(char *id, char *hostname, in_addr_t ip);
+void editDeviceFile(char *id, char *hostname, in_addr_t ip);
+void removeDeviceFile(char *id);
+void addlog(const char *log);
+void loadDevices(void);
+
+void createCircle(float dotX, float dotY, SDL_FColor dotColor);
+void drawLogs(Logs *logs);
+void drawDevices(Devices *devices);
+void drawCount(Counter counter);
 void tick(Devices *devices, Logs *logs, Counter counter);
+
+int timeTick(void *data);
 
 #endif
