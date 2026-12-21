@@ -1,8 +1,8 @@
 #!/bin/bash
 set -e
 
-if pgrep -f '^/usr/lib/serv-dashboard/bin/core( |$)' >/dev/null; then
-    /usr/bin/serv-dashboard stop
+if systemctl is-active --quiet serv-dashboard.service; then
+    systemctl stop serv-dashboard.service
 fi
 
 exit 0

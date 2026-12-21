@@ -1,7 +1,6 @@
 #!/bin/bash
 set -e
 
-NAME="Serv Dash"
 VERSION="0002"
 MAJOR="${VERSION:0:2}"
 MINOR="${VERSION:2:2}"
@@ -36,14 +35,8 @@ for ARCH in amd64 arm64; do
     install -Dm755 package/bin/serv-dashboard.sh \
         "$PACKAGE/usr/bin/serv-dashboard"
 
-    install -Dm644 package/bin/metadata.conf \
-        "$PACKAGE/usr/lib/serv-dashboard/data/metadata.conf"
-
-    sed -i \
-        -e "s/@Name@/$NAME/g" \
-        -e "s/@VERSION@/$PACKAGE_VERSION/g" \
-        -e "s/@ARCH@/$ARCH/g" \
-        "$PACKAGE/usr/lib/serv-dashboard/data/metadata.conf"
+    install -Dm644 package/DEBIAN-Dashboard/serv-dashboard.service \
+        "$PACKAGE/usr/lib/systemd/system/serv-dashboard.service"
 
     install -Dm755 "$TEMP/core-$ARCH" \
         "$PACKAGE/usr/lib/serv-dashboard/bin/core"

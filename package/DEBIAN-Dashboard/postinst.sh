@@ -1,15 +1,44 @@
 #!/bin/bash
 set -e
 
-mkdir -p /usr/lib/serv-dashboard/data
-mkdir -p /usr/lib/serv-dashboard/logs
+DATA="/usr/lib/serv-dashboard/data"
+LOGS="/usr/lib/serv-dashboard/logs"
+METADATA="$DATA/metadata.conf"
 
-if [ ! -e /usr/lib/serv-dashboard/data/devices ]; then
-    touch /usr/lib/serv-dashboard/data/devices
-fi
+if [ "$1" = "configure" ]; then
+    VERSION=$(dpkg-query -W -f='${Version}' serv-dashboard)
+    ARCH=$(dpkg-query -W -f='${Architecture}' serv-dashboard)
 
-if [ ! -e /usr/lib/serv-dashboard/logs/logs ]; then
-    touch /usr/lib/serv-dashboard/logs/logs
+    mkdir -p "$DATA"
+    mkdir -p "$LOGS"
+
+    if [ ! -f "$METADATA" ]; then
+        cat > "$METADATA" <<EOF
+NAME="Serv Dash"
+VERSION="$VERSION"
+ARCHITECTURE="$ARCH"
+PORT=5500
+IP=""
+EOF
+    else
+        sed -i "s/^VERSION=.*/VERSION=\"$VERSION\"/" "$METADATA"
+        sed -i "s/^ARCHITECTURE=.*/ARCHITECTURE=\"$ARCH\"/" "$METADATA"
+
+        if ! grep -q '^IP=' "$METADATA"; then
+            echo 'IP=""' >> "$METADATA"
+        fi
+    fi
+
+    if [ ! -f "$DATA/devices" ]; then
+        touch "$DATA/devices"
+    fi
+
+    if [ ! -f "$LOGS/logs" ]; then
+        touch "$LOGS/logs"
+    fi
+
+    systemctl daemon-reload
+    systemctl enable serv-dashboard.service
 fi
 
 exit 0
