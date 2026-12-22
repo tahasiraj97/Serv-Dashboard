@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-VERSION="0002"
+VERSION="0003"
 MAJOR="${VERSION:0:2}"
 MINOR="${VERSION:2:2}"
 PACKAGE_VERSION="${MAJOR}.${MINOR}"

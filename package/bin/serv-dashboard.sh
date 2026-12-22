@@ -1,18 +1,18 @@
 #!/bin/bash
 
 if [ "$1" = "start" ]; then
-    sudo systemctl start serv-dashboard.service
+    systemctl start serv-dashboard.service
 
 elif [ "$1" = "stop" ]; then
-    sudo systemctl stop serv-dashboard.service
+    systemctl stop serv-dashboard.service
 
 elif [ "$1" = "uninstall" ]; then
     read -r -p "Uninstall Serv Dashboard and delete all data and logs? [y/N]: " CONFIRM
     if [[ "$CONFIRM" =~ ^([yY]|[yY][eE][sS])$ ]]; then
-        sudo systemctl disable --now serv-dashboard.service &&
-        sudo apt-get purge -y serv-dashboard &&
-        sudo rm -rf /usr/lib/serv-dashboard &&
-        sudo systemctl daemon-reload
+        systemctl disable --now serv-dashboard.service &&
+        apt-get purge -y serv-dashboard &&
+        rm -rf /usr/lib/serv-dashboard &&
+        systemctl daemon-reload
     else
         echo "Uninstallation cancelled."
     fi
@@ -56,8 +56,8 @@ elif [ "$1" = "update" ]; then
         FILE="serv-dashboard_${LATEST}_${ARCH}.deb"
         URL="https://raw.githubusercontent.com/tahasiraj97/Serv-Dashboard/HEAD/build/test/$FILE"
         if /usr/lib/apt/apt-helper download-file "$URL" "$TEMP/$FILE"; then
-            sudo apt-get install -y "$TEMP/$FILE" || exit 1
-            sudo systemctl start serv-dashboard.service
+            apt-get install -y "$TEMP/$FILE" || exit 1
+            systemctl start serv-dashboard.service
         else
             echo "Failed to download Serv Dashboard $LATEST."
             exit 1
