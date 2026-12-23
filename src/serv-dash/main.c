@@ -22,6 +22,12 @@ int main(void){
     SDL_Thread *timeThread = SDL_CreateThread(timeTick, "Time Thread", NULL);
 
     while(true){
+        SDL_Event event;
+        while(SDL_PollEvent(&event)){
+            if(event.type == SDL_EVENT_QUIT){
+                return 0;
+            }
+        }
         SDL_LockMutex(screenMutex);
         Devices *deviceCopy = malloc(deviceCount * sizeof(*deviceCopy));
         Logs *logCopy = malloc(logCount * sizeof(*logCopy));

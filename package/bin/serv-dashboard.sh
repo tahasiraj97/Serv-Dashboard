@@ -25,6 +25,7 @@ elif [ "$1" = "update" ]; then
     REPO="https://api.github.com/repos/tahasiraj97/Serv-Dashboard/contents/build/test"
     TEMP=$(mktemp -d) || exit 1
     trap 'rm -rf "$TEMP"' EXIT
+    chmod 711 "$TEMP"
     UPGRADE=false
 
     if /usr/lib/apt/apt-helper download-file "$REPO" "$TEMP/repo" >/dev/null 2>&1; then
@@ -56,6 +57,7 @@ elif [ "$1" = "update" ]; then
         FILE="serv-dashboard_${LATEST}_${ARCH}.deb"
         URL="https://raw.githubusercontent.com/tahasiraj97/Serv-Dashboard/HEAD/build/test/$FILE"
         if /usr/lib/apt/apt-helper download-file "$URL" "$TEMP/$FILE"; then
+            chmod 644 "$TEMP/$FILE"
             apt-get install -y "$TEMP/$FILE" || exit 1
             systemctl start serv-dashboard.service
         else

@@ -120,18 +120,18 @@ void drawDevices(Devices *devices){
         TTF_Text *cpuTitle = TTF_CreateText(textEngine, font2, "CPU", 0);
         TTF_GetTextSize(cpuTitle, &cpuWidth, NULL);
         TTF_SetTextColor(cpuTitle, 70, 70, 70, 255);
-        TTF_DrawRendererText(cpuTitle, devices[i].top.x + (devices[i].top.w * 0.24f) + 35, devices[i].top.y + 10);
+        TTF_DrawRendererText(cpuTitle, devices[i].top.x + (devices[i].top.w * 0.295f), devices[i].top.y + 10);
         TTF_DestroyText(cpuTitle);
 
         TTF_Text *ramTitle = TTF_CreateText(textEngine, font2, "RAM", 0);
         TTF_GetTextSize(ramTitle, &ramWidth, NULL);
         TTF_SetTextColor(ramTitle, 70, 70, 70, 255);
-        TTF_DrawRendererText(ramTitle, devices[i].top.x + (devices[i].top.w * 0.24f) + cpuWidth + 55, devices[i].top.y + 10);
+        TTF_DrawRendererText(ramTitle, devices[i].top.x + (devices[i].top.w * 0.295f) + cpuWidth + 55, devices[i].top.y + 10);
         TTF_DestroyText(ramTitle);
 
         TTF_Text *storageTitle = TTF_CreateText(textEngine, font2, "SPACE LEFT", 0);
         TTF_SetTextColor(storageTitle, 70, 70, 70, 255);
-        TTF_DrawRendererText(storageTitle, devices[i].top.x + (devices[i].top.w * 0.24f) + cpuWidth + 55 + ramWidth + 55, devices[i].top.y + 10);
+        TTF_DrawRendererText(storageTitle, devices[i].top.x + (devices[i].top.w * 0.295f) + cpuWidth + 55 + ramWidth + 55, devices[i].top.y + 10);
         TTF_DestroyText(storageTitle);
 
         TTF_Text *statusTitle = TTF_CreateText(textEngine, font2, "STATUS", 0);
@@ -167,7 +167,7 @@ void drawDevices(Devices *devices){
         else{
             TTF_SetTextColor(cpuValue, 255, 0, 0, 255);
         }
-        TTF_DrawRendererText(cpuValue, devices[i].top.x + (devices[i].top.w * 0.24f) + 35, devices[i].bottom.y - 5);
+        TTF_DrawRendererText(cpuValue, devices[i].top.x + (devices[i].top.w * 0.295f) + 35, devices[i].bottom.y - 5);
         TTF_DestroyText(cpuValue);
 
         TTF_Text *ramValue = TTF_CreateText(textEngine, font2, ramText, 0);
@@ -180,7 +180,7 @@ void drawDevices(Devices *devices){
         else{
             TTF_SetTextColor(ramValue, 255, 0, 0, 255);
         }
-        TTF_DrawRendererText(ramValue, devices[i].top.x + (devices[i].top.w * 0.24f) + cpuWidth + 55, devices[i].bottom.y - 5);
+        TTF_DrawRendererText(ramValue, devices[i].top.x + (devices[i].top.w * 0.295f) + cpuWidth + 55, devices[i].bottom.y - 5);
         TTF_DestroyText(ramValue);
 
         TTF_Text *spaceValue = TTF_CreateText(textEngine, font2, spaceText, 0);
@@ -193,7 +193,7 @@ void drawDevices(Devices *devices){
         else{
             TTF_SetTextColor(spaceValue, 255, 0, 0, 255);
         }
-        TTF_DrawRendererText(spaceValue, devices[i].top.x + (devices[i].top.w * 0.24f) + cpuWidth + 55 + ramWidth + 55, devices[i].bottom.y - 5);
+        TTF_DrawRendererText(spaceValue, devices[i].top.x + (devices[i].top.w * 0.295f) + cpuWidth + 55 + ramWidth + 55, devices[i].bottom.y - 5);
         TTF_DestroyText(spaceValue);
 
         TTF_Text *statusValue = TTF_CreateText(textEngine, font2, devices[i].status ? "ONLINE" : "OFFLINE", 0);
