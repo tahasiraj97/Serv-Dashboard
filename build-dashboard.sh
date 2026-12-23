@@ -1,7 +1,20 @@
 #!/bin/bash
 set -e
 
-VERSION="0005"
+case "$2" in
+    test)
+        CHANNEL="test"
+        ;;
+    build)
+        CHANNEL="dashboard"
+        ;;
+    *)
+        echo "Usage: $0 vXX.XX {test|build}"
+        exit 1
+        ;;
+esac
+
+VERSION="${1:1:2}${1:4:2}"
 MAJOR="${VERSION:0:2}"
 MINOR="${VERSION:2:2}"
 PACKAGE_VERSION="${MAJOR}.${MINOR}"
@@ -35,6 +48,9 @@ for ARCH in amd64 arm64; do
     install -Dm755 package/bin/serv-dashboard.sh \
         "$PACKAGE/usr/bin/serv-dashboard"
 
+    sed -i -E "s@/build/(test|dashboard)(/|\")@/build/$CHANNEL\\2@g" \
+        "$PACKAGE/usr/bin/serv-dashboard"
+
     install -Dm644 package/DEBIAN-Dashboard/serv-dashboard.service \
         "$PACKAGE/usr/lib/systemd/system/serv-dashboard.service"
 
@@ -42,7 +58,7 @@ for ARCH in amd64 arm64; do
         "$PACKAGE/usr/lib/serv-dashboard/bin/core"
 
     dpkg-deb --build --root-owner-group "$PACKAGE" \
-        "build/test/serv-dashboard_${PACKAGE_VERSION}_${ARCH}.deb"
+        "build/$CHANNEL/serv-dashboard_${PACKAGE_VERSION}_${ARCH}.deb"
 done
 
 rm -rf "$TEMP"
