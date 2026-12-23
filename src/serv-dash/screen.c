@@ -167,7 +167,7 @@ void drawDevices(Devices *devices){
         else{
             TTF_SetTextColor(cpuValue, 255, 0, 0, 255);
         }
-        TTF_DrawRendererText(cpuValue, devices[i].top.x + (devices[i].top.w * 0.295f) + 35, devices[i].bottom.y - 5);
+        TTF_DrawRendererText(cpuValue, devices[i].top.x + (devices[i].top.w * 0.295f), devices[i].bottom.y - 5);
         TTF_DestroyText(cpuValue);
 
         TTF_Text *ramValue = TTF_CreateText(textEngine, font2, ramText, 0);

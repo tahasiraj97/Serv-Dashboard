@@ -60,5 +60,10 @@ for ARCH in amd64 arm64; do
     dpkg-deb --build --root-owner-group "$PACKAGE" \
         "build/$CHANNEL/serv-dashboard_${PACKAGE_VERSION}_${ARCH}.deb"
 done
-
+if [ "$CHANNEL" = "test" ]; then
+    find build/test -maxdepth 1 -type f \
+        -name "serv-dashboard_*.deb" \
+        ! -name "serv-dashboard_${PACKAGE_VERSION}_*.deb" \
+        -delete
+fi
 rm -rf "$TEMP"

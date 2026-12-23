@@ -40,7 +40,7 @@ elif [ "$1" = "update" ]; then
             exit 1
         fi
         if [[ "$LATEST" > "$VERSION" ]]; then
-            read -r -p "Current Version: $VERSION - Found Latest Version: $LATEST - Upgrade? [y/N]: " CONFIRM
+            read -r -p "Found New Latest Version: $LATEST - Upgrade? [Y/N]: " CONFIRM
 
             if [[ "$CONFIRM" =~ ^([yY]|[yY][eE][sS])$ ]]; then
                 UPGRADE=true
