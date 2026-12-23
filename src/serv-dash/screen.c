@@ -120,7 +120,7 @@ void drawDevices(Devices *devices){
         TTF_Text *cpuTitle = TTF_CreateText(textEngine, font2, "CPU", 0);
         TTF_GetTextSize(cpuTitle, &cpuWidth, NULL);
         TTF_SetTextColor(cpuTitle, 70, 70, 70, 255);
-        TTF_DrawRendererText(cpuTitle, devices[i].top.x + (devices[i].top.w * 0.24f) + 10, devices[i].top.y + 10);
+        TTF_DrawRendererText(cpuTitle, devices[i].top.x + (devices[i].top.w * 0.24f) + 35, devices[i].top.y + 10);
         TTF_DestroyText(cpuTitle);
 
         TTF_Text *ramTitle = TTF_CreateText(textEngine, font2, "RAM", 0);
@@ -167,7 +167,7 @@ void drawDevices(Devices *devices){
         else{
             TTF_SetTextColor(cpuValue, 255, 0, 0, 255);
         }
-        TTF_DrawRendererText(cpuValue, devices[i].top.x + (devices[i].top.w * 0.24f) + 10, devices[i].bottom.y - 5);
+        TTF_DrawRendererText(cpuValue, devices[i].top.x + (devices[i].top.w * 0.24f) + 35, devices[i].bottom.y - 5);
         TTF_DestroyText(cpuValue);
 
         TTF_Text *ramValue = TTF_CreateText(textEngine, font2, ramText, 0);
