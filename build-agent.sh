@@ -1,12 +1,28 @@
 #!/bin/bash
 set -e
 
-VERSION="0002"
-MAJOR="${VERSION:0:2}"
-MINOR="${VERSION:2:2}"
-PACKAGE_VERSION="${MAJOR}.${MINOR}"
+if [[ ! "$1" =~ ^v[0-9]{2}\.[0-9]{2}$ ]]; then
+    echo "Usage: $0 vXX.XX {test|build}"
+    exit 1
+fi
+
+case "$2" in
+    test)
+        CHANNEL="test"
+        ;;
+    build)
+        CHANNEL="agent"
+        ;;
+    *)
+        echo "Usage: $0 vXX.XX {test|build}"
+        exit 1
+        ;;
+esac
+
+PACKAGE_VERSION="${1#v}"
 
 TEMP=$(mktemp -d)
+trap 'rm -rf "$TEMP"' EXIT
 
 # Compile AMD64
 gcc src/serv-agent/main.c -o "$TEMP/core-amd64" -pthread
@@ -35,11 +51,19 @@ for ARCH in amd64 arm64; do
     install -Dm755 package/bin/serv-agent.sh \
         "$PACKAGE/usr/bin/serv-agent"
 
+    sed -i -E "s@/build/(test|agent)(/|\")@/build/$CHANNEL\\2@g" \
+        "$PACKAGE/usr/bin/serv-agent"
+
     install -Dm755 "$TEMP/core-$ARCH" \
         "$PACKAGE/usr/lib/serv-agent/core"
 
     dpkg-deb --build --root-owner-group "$PACKAGE" \
-        "build/test/serv-agent_${PACKAGE_VERSION}_${ARCH}.deb"
+        "build/$CHANNEL/serv-agent_${PACKAGE_VERSION}_${ARCH}.deb"
 done
 
-rm -rf "$TEMP"
+if [ "$CHANNEL" = "test" ]; then
+    find build/test -maxdepth 1 -type f \
+        -name "serv-agent_*.deb" \
+        ! -name "serv-agent_${PACKAGE_VERSION}_*.deb" \
+        -delete
+fi

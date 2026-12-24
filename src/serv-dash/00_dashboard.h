@@ -58,6 +58,7 @@ extern screenQueue *screenTail;
 extern SDL_Mutex *messageMutex;
 extern SDL_Mutex *screenMutex;
 extern SDL_Condition *messageCondition;
+extern SDL_Semaphore *startup;
 
 extern SDL_Window *window;
 extern SDL_Renderer *renderer;
@@ -82,6 +83,7 @@ extern in_addr_t dashboardIP;
 void init(void);
 
 int collector(void *data);
+int collector1(void *data);
 void getLocalIP(void);
 void sendDashboardIP(in_addr_t ip);
 

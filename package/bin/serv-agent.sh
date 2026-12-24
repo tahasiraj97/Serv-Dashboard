@@ -33,6 +33,54 @@ elif [ "$1" = "--version" ]; then
     VERSION=$(sed -n 's/^VERSION="\([^"]*\)"/\1/p' "$METADATA")
     echo "Serv Agent $VERSION"
 
+elif [ "$1" = "update" ]; then
+    REPO="https://api.github.com/repos/tahasiraj97/Serv-Dashboard/contents/build/test"
+    TEMP=$(mktemp -d) || exit 1
+    trap 'rm -rf "$TEMP"' EXIT
+    chmod 711 "$TEMP"
+    UPGRADE=false
+
+    if /usr/lib/apt/apt-helper download-file "$REPO" "$TEMP/repo" >/dev/null 2>&1; then
+        VERSION=$(sed -n 's/^VERSION="\([^"]*\)"/\1/p' /usr/lib/serv-agent/metadata.conf)
+        ARCH=$(dpkg --print-architecture)
+        LATEST=$(grep -oE "serv-agent_[0-9]+\.[0-9]+_${ARCH}\.deb" "$TEMP/repo" |
+            cut -d '_' -f 2 |
+            sort -V |
+            tail -n 1)
+
+        if [ -z "$LATEST" ]; then
+            echo "Unable to retrieve the latest version."
+            exit 1
+        fi
+
+        if [[ "$LATEST" > "$VERSION" ]]; then
+            read -r -p "Current Version: $VERSION - Found Latest Version: $LATEST - Upgrade? [y/N]: " CONFIRM
+
+            if [[ "$CONFIRM" =~ ^([yY]|[yY][eE][sS])$ ]]; then
+                UPGRADE=true
+            fi
+        else
+            echo "Serv Agent $VERSION is up to date."
+        fi
+    else
+        echo "Unable to connect to repository."
+        exit 1
+    fi
+
+    if [ "$UPGRADE" = true ]; then
+        FILE="serv-agent_${LATEST}_${ARCH}.deb"
+        URL="https://raw.githubusercontent.com/tahasiraj97/Serv-Dashboard/HEAD/build/test/$FILE"
+
+        if /usr/lib/apt/apt-helper download-file "$URL" "$TEMP/$FILE"; then
+            chmod 644 "$TEMP/$FILE"
+            apt-get install -y "$TEMP/$FILE" || exit 1
+            systemctl start serv-agent.service
+        else
+            echo "Failed to download Serv Agent $LATEST."
+            exit 1
+        fi
+    fi
+
 elif [ "$1" = "--help" ] || [ "$1" = "help" ]; then
     cat <<EOF
 Serv Agent - System Monitoring Agent

@@ -4,6 +4,8 @@
 #include <string.h>
 
 in_addr_t dashboardIP = 0;
+SDL_Semaphore *startup;
+
 
 int timeTick(void *data){
     while(true){
@@ -17,7 +19,12 @@ int timeTick(void *data){
 }
 int main(void){
     init();
+    startup = SDL_CreateSemaphore(0);
     SDL_Thread *collectorThread = SDL_CreateThread(collector, "Collector Thread", NULL);
+    SDL_WaitSemaphore(startup);
+    SDL_Thread *collector1Thread = SDL_CreateThread(collector1, "Collector1 Thread", NULL);
+    SDL_WaitSemaphore(startup);
+    SDL_DestroySemaphore(startup);
     SDL_Thread *analyzerThread = SDL_CreateThread(analyzer, "Analyzer Thread", NULL);
     SDL_Thread *timeThread = SDL_CreateThread(timeTick, "Time Thread", NULL);
 
