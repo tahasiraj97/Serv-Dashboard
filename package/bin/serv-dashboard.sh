@@ -19,7 +19,7 @@ elif [ "$1" = "uninstall" ]; then
 
 elif [ "$1" = "--version" ]; then
     VERSION=$(sed -n 's/^VERSION="\([^"]*\)"/\1/p' /usr/lib/serv-dashboard/data/metadata.conf)
-    echo "Serv Dashboard $VERSION"
+    echo "Serv Dashboard v$VERSION"
 
 elif [ "$1" = "update" ]; then
     REPO="https://api.github.com/repos/tahasiraj97/Serv-Dashboard/contents/build/test"
@@ -46,7 +46,7 @@ elif [ "$1" = "update" ]; then
                 UPGRADE=true
             fi
         else
-            echo "Serv Dashboard $VERSION is up to date."
+            echo "Serv Dashboard v$VERSION is up to date."
         fi
     else
         echo "Unable to connect to repository."
@@ -78,6 +78,7 @@ Commands:
   uninstall      Remove Serv Dashboard and all associated data and logs.
   --version      Display the installed version.
   --help, help   Display this help message.
+
 EOF
 
 else

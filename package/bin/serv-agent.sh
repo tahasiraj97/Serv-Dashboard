@@ -4,10 +4,10 @@ BINARY="/usr/lib/serv-agent/core"
 METADATA="/usr/lib/serv-agent/metadata.conf"
 
 if [ "$1" = "start" ]; then
-    sudo systemctl start serv-agent.service
+    systemctl start serv-agent.service
 
 elif [ "$1" = "stop" ]; then
-    sudo systemctl stop serv-agent.service
+    systemctl stop serv-agent.service
 
 elif [ "$1" = "configure" ]; then
     OCTET='(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])'
@@ -16,7 +16,7 @@ elif [ "$1" = "configure" ]; then
         sed -i "s/^DASHBOARD_IP=.*/DASHBOARD_IP=\"$2\"/" "$METADATA" || exit 1
         echo "Dashboard IP address updated to $2."
     else
-        echo "Usage: sudo serv-agent configure <IP_ADDRESS>"
+        echo "Usage: serv-agent configure <IP_ADDRESS>"
         exit 1
     fi
 
@@ -24,7 +24,7 @@ elif [ "$1" = "uninstall" ]; then
     read -r -p "Uninstall Serv Agent? [y/N]: " CONFIRM
 
     if [[ "$CONFIRM" =~ ^([yY]|[yY][eE][sS])$ ]]; then
-        sudo apt-get purge -y serv-agent
+        apt-get purge -y serv-agent
     else
         echo "Uninstallation cancelled."
     fi
@@ -90,6 +90,7 @@ Usage: serv-agent <command> [options]
 Commands:
   start                 Start the monitoring agent in the background.
   stop                  Stop the running monitoring agent.
+  update                Check for updates and prompt to upgrade.
   configure <IP>        Set the dashboard IPv4 address.
                         Use 0.0.0.0 to enable automatic discovery.
   uninstall             Remove Serv Agent after confirmation.
