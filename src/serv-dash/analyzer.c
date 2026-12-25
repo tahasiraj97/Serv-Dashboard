@@ -59,7 +59,7 @@ int analyzer(void *data){
               end++;
           }
           *end = '\0';
-          char log[strlen(host) + strlen(text) + 4];
+          char log[strlen(host) + strlen(text) + 3];
           if(alertLevel >= 10){
               severity = 1;
           }
@@ -69,7 +69,7 @@ int analyzer(void *data){
           else if(alertLevel == 3){
               severity = 0;
           }
-          snprintf(log, sizeof(log), "%s | %s", host, text);
+          snprintf(log, sizeof(log), "%s| %s", host, text);
           SDL_LockMutex(screenMutex);
           addLog(log, time, severity);
           addCount();
