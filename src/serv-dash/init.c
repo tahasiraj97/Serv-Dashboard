@@ -18,8 +18,8 @@ TTF_TextEngine *textEngine;
 
 messageQueue *messageHead = NULL;
 messageQueue *messageTail = NULL;
-screenQueue *screenHead = NULL;
-screenQueue *screenTail = NULL;
+logQueue *logHead = NULL;
+logQueue *logTail = NULL;
 SDL_Condition *messageCondition;
 
 static TTF_Font *loadFont(const char *name, float size){

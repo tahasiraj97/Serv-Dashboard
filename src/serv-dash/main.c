@@ -29,6 +29,9 @@ int main(void){
     SDL_Thread *timeThread = SDL_CreateThread(timeTick, "Time Thread", NULL);
 
     while(true){
+        char *message = NULL;
+        char time[16];
+        int severity;
         SDL_Event event;
         while(SDL_PollEvent(&event)){
             if(event.type == SDL_EVENT_QUIT){
@@ -36,30 +39,51 @@ int main(void){
             }
         }
         SDL_LockMutex(screenMutex);
+        if(logHead != NULL){
+            message = logHead->message;
+            strcpy(time, logHead->time);
+            severity = logHead->severity;
+            logQueue *temp = logHead;
+            logHead = logHead->next;
+            free(temp);
+            if(logHead == NULL){
+                logTail = NULL;
+            }
+        }
         Devices *deviceCopy = malloc(deviceCount * sizeof(*deviceCopy));
-        Logs *logCopy = malloc(logCount * sizeof(*logCopy));
         Counter counterCopy;
         for(int i = 0; i < deviceCount; i++){
             deviceCopy[i] = devices[i];
             deviceCopy[i].name = devices[i].name != NULL ? strdup(devices[i].name) : NULL;
         }
-
-        for(int i = 0; i < logCount; i++){
-            logCopy[i] = logs[i];
-            logCopy[i].message = strdup(logs[i].message);
-        }
         counterCopy = counter;
         SDL_UnlockMutex(screenMutex);
-        tick(deviceCopy, logCopy, counterCopy);
-        for(int i = 0; i < deviceCount; i++){
-             free(deviceCopy[i].name);
+        if(message != NULL){
+            int emptylog;
+            for(int i = 0; i < logCount; i++){
+                if(logs[i].message[0] == '\0' || i == logCount - 1){
+                    emptylog = i;
+                    break;
+                }
+            }
+            for(int i = emptylog; i > 0; i--){
+                strcpy(logs[i].message, logs[i - 1].message);
+                strcpy(logs[i].time, logs[i - 1].time);
+                logs[i].severity = logs[i - 1].severity;
+            }
+            if(strlen(message) > logSize - 16){
+                message[logSize - 16] = '\0';
+            }
+            strcpy(logs[0].message, message);
+            strcpy(logs[0].time, time);
+            logs[0].severity = severity;
+            free(message);
         }
-
-        for(int i = 0; i < logCount; i++){
-            free(logCopy[i].message);
+        tick(deviceCopy, logs, counterCopy);
+        for(int i = 0; i < deviceCount; i++){
+                free(deviceCopy[i].name);
         }
         free(deviceCopy);
-        free(logCopy);
         SDL_Delay(33);
     }
     return 0;

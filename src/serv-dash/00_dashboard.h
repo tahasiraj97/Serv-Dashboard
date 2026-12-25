@@ -38,11 +38,12 @@ typedef struct {
     int weekly[7];
 } Counter;
 
-typedef struct screenQueue {
-    int type;
+typedef struct logQueue {
     char *message;
-    struct screenQueue *next;
-} screenQueue;
+    char time[16];
+    int severity;
+    struct logQueue *next;
+} logQueue;
 
 typedef struct messageQueue {
     int type;
@@ -52,8 +53,8 @@ typedef struct messageQueue {
 
 extern messageQueue *messageHead;
 extern messageQueue *messageTail;
-extern screenQueue *screenHead;
-extern screenQueue *screenTail;
+extern logQueue *logHead;
+extern logQueue *logTail;
 
 extern SDL_Mutex *messageMutex;
 extern SDL_Mutex *screenMutex;
@@ -70,6 +71,7 @@ extern TTF_Font *font5;
 extern TTF_TextEngine *textEngine;
 
 extern Logs *logs;
+extern Logs *pendingLogs;
 extern Devices *devices;
 extern Counter counter;
 

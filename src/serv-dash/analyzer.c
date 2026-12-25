@@ -67,7 +67,7 @@ int analyzer(void *data){
               severity = 2;
           }
           else if(alertLevel == 3){
-              severity = 3;
+              severity = 0;
           }
           snprintf(log, sizeof(log), "%s | %s", host, text);
           SDL_LockMutex(screenMutex);

@@ -135,22 +135,22 @@ bool getDevice(char *id){
 }
 
 void addLog(char *message, const char *time, int severity){
-    int emptylog;
-    for(int i = 0; i < logCount; i++){
-        if(logs[i].message[0] == '\0' || i == logCount - 1){
-            emptylog = i;
-            break;
-        }
+    if(logHead == NULL){
+        logQueue *newLog = malloc(sizeof(logQueue));
+        newLog->message = strdup(message);
+        strcpy(newLog->time, time);
+        newLog->severity = severity;
+        newLog->next = NULL;
+        logHead = newLog;
+        logTail = newLog;
     }
-    for(int i = emptylog; i > 0; i--){
-        strcpy(logs[i].message, logs[i - 1].message);
-        strcpy(logs[i].time, logs[i - 1].time);
-        logs[i].severity = logs[i - 1].severity;
+    else{
+        logQueue *newLog = malloc(sizeof(logQueue));
+        newLog->message = strdup(message);
+        strcpy(newLog->time, time);
+        newLog->severity = severity;
+        newLog->next = NULL;
+        logTail->next = newLog;
+        logTail = newLog;
     }
-    if(strlen(message) > logSize - 16){
-        message[logSize - 16] = '\0';
-    }
-    strcpy(logs[0].message, message);
-    strcpy(logs[0].time, time);
-    logs[0].severity = severity;
 }
